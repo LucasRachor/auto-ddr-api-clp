@@ -52,7 +52,7 @@ type Record struct {
 	BatchID int64  `json:"batch_id"` // gLote_Id, fornecido pelo Nest (cabe em DINT)
 	Robot   int32  `json:"robot"`    // 1..2 -> _Robo1/_Robo2
 	Acao    int32  `json:"acao"`     // 1..5 — lote homogêneo
-	Tipo    int32  `json:"tipo"`     // 1=UDIMM, 2=SODIMM — gLote_Tipo_RoboN
+	Tipo    int32  `json:"tipo"`     // 1=UDIMM, 2=SODIMM — gLote_Tipo_Memoria_RoboN
 	Qtd     int32  `json:"qtd"`      // itens válidos (0..5; 0 só na coleta)
 	Items   []Item `json:"items"`
 	// Serials só existe em lote de Acao=1 com a leitura ligada (Config.ReadSerials):
