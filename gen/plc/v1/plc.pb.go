@@ -929,6 +929,7 @@ type EnqueueBatchRequest struct {
 	Acao          int32                  `protobuf:"varint,3,opt,name=acao,proto3" json:"acao,omitempty"`                      // 1..5 (lote homogêneo)
 	Qtd           int32                  `protobuf:"varint,4,opt,name=qtd,proto3" json:"qtd,omitempty"`                        // gLote_Qtd (1..5)
 	Items         []*TComandoMsg         `protobuf:"bytes,5,rep,name=items,proto3" json:"items,omitempty"`
+	Tipo          int32                  `protobuf:"varint,6,opt,name=tipo,proto3" json:"tipo,omitempty"` // gLote_Tipo: 1=UDIMM, 2=SODIMM (lote homogêneo)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -996,6 +997,13 @@ func (x *EnqueueBatchRequest) GetItems() []*TComandoMsg {
 		return x.Items
 	}
 	return nil
+}
+
+func (x *EnqueueBatchRequest) GetTipo() int32 {
+	if x != nil {
+		return x.Tipo
+	}
+	return 0
 }
 
 type EnqueueBatchResponse struct {
@@ -1658,13 +1666,14 @@ const file_proto_plc_v1_plc_proto_rawDesc = "" +
 	"\x04rack\x18\b \x01(\x05R\x04rack\x12\x14\n" +
 	"\x05placa\x18\t \x01(\x05R\x05placa\x12\x12\n" +
 	"\x04slot\x18\n" +
-	" \x01(\x05R\x04slot\"\x94\x01\n" +
+	" \x01(\x05R\x04slot\"\xa8\x01\n" +
 	"\x13EnqueueBatchRequest\x12\x19\n" +
 	"\bbatch_id\x18\x01 \x01(\x05R\abatchId\x12\x14\n" +
 	"\x05robot\x18\x02 \x01(\x05R\x05robot\x12\x12\n" +
 	"\x04acao\x18\x03 \x01(\x05R\x04acao\x12\x10\n" +
 	"\x03qtd\x18\x04 \x01(\x05R\x03qtd\x12&\n" +
-	"\x05items\x18\x05 \x03(\v2\x10.plc.TComandoMsgR\x05items\"\x85\x01\n" +
+	"\x05items\x18\x05 \x03(\v2\x10.plc.TComandoMsgR\x05items\x12\x12\n" +
+	"\x04tipo\x18\x06 \x01(\x05R\x04tipo\"\x85\x01\n" +
 	"\x14EnqueueBatchResponse\x12\x1a\n" +
 	"\baccepted\x18\x01 \x01(\bR\baccepted\x12\x19\n" +
 	"\bbatch_id\x18\x02 \x01(\x05R\abatchId\x12\x18\n" +

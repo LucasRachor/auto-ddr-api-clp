@@ -16,6 +16,9 @@
 //	# smoke test direto no CLP: coleta vazia (Qtd=0) — o CLP só centraliza a garra
 //	$env:CLP_HOST="192.168.1.14"; go run ./cmd/sendlote -direct -acao 1
 //
+//	# o mesmo para SODIMM (-tipo 2; o padrão é 1 = UDIMM) — vai em gLote_Tipo_RoboN
+//	go run ./cmd/sendlote -direct -acao 1 -tipo 2
+//
 //	# coleta de 2 memórias da bandeja (estande 1, bandeja 1), direto no CLP
 //	go run ./cmd/sendlote -direct -acao 1 `
 //	  -item "dedo=1,estande=1,bandeja=1,fileira=1,coluna=1" `
@@ -66,6 +69,7 @@ func main() {
 	addr := flag.String("addr", "localhost:50051", "endereço gRPC do servidor (modo padrão)")
 	robot := flag.Int("robot", 1, "robô alvo (1..2)")
 	acao := flag.Int("acao", 1, "ação do lote (1..5, homogênea)")
+	tipo := flag.Int("tipo", plc.TipoUDIMM, "tipo da memória do lote: 1=UDIMM, 2=SODIMM (gLote_Tipo)")
 	batchID := flag.Int("id", 0, "gLote_Id; 0 = deriva do relógio (único entre corridas)")
 	startTimeout := flag.Duration("start-timeout", 15*time.Second, "espera pelo gLote_Start")
 	ackTimeout := flag.Duration("ack-timeout", 5*time.Minute, "espera pelo gLote_Ack (robô executando)")
@@ -98,6 +102,7 @@ func main() {
 		BatchID: id,
 		Robot:   int32(*robot),
 		Acao:    int32(*acao),
+		Tipo:    int32(*tipo),
 		Qtd:     int32(len(parsed)),
 		Items:   parsed,
 	}
@@ -107,7 +112,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	fmt.Printf("lote id=%d robot=%d acao=%d qtd=%d\n", rec.BatchID, rec.Robot, rec.Acao, rec.Qtd)
+	fmt.Printf("lote id=%d robot=%d acao=%d tipo=%d qtd=%d\n", rec.BatchID, rec.Robot, rec.Acao, rec.Tipo, rec.Qtd)
 	for _, it := range rec.Items {
 		fmt.Printf("  pos%d dedo=%d dedo2=%d estande=%d bandeja=%d fileira=%d coluna=%d rack=%d placa=%d slot=%d\n",
 			it.Position, it.Dedo, it.Dedo2, it.Estande, it.Bandeja, it.Fileira, it.Coluna, it.Rack, it.Placa, it.Slot)
@@ -175,6 +180,9 @@ func runDirect(rec queue.Record, host string, idleTimeout, startTimeout, ackTime
 	}
 	if err := clp.WriteTag(ctx, plc.TagLoteAcao(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Acao}); err != nil {
 		return fail(fmt.Errorf("write %s: %w", plc.TagLoteAcao(robot), err))
+	}
+	if err := clp.WriteTag(ctx, plc.TagLoteTipo(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Tipo}); err != nil {
+		return fail(fmt.Errorf("write %s: %w", plc.TagLoteTipo(robot), err))
 	}
 	if err := clp.WriteTag(ctx, plc.TagLoteQtd(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Qtd}); err != nil {
 		return fail(fmt.Errorf("write %s: %w", plc.TagLoteQtd(robot), err))
@@ -267,10 +275,10 @@ func printSlot(ctx context.Context, h handshake, robot int32) {
 		}
 		return fmt.Sprintf("%d", v)
 	}
-	fmt.Printf("slot do robô %d: Req=%s Start=%s Ack=%s Id=%s Acao=%s Qtd=%s\n", robot,
+	fmt.Printf("slot do robô %d: Req=%s Start=%s Ack=%s Id=%s Acao=%s Tipo=%s Qtd=%s\n", robot,
 		read(plc.TagLoteReq(robot)), read(plc.TagLoteStart(robot)),
 		read(plc.TagLoteAck(robot)), read(plc.TagLoteId(robot)),
-		read(plc.TagLoteAcao(robot)), read(plc.TagLoteQtd(robot)))
+		read(plc.TagLoteAcao(robot)), read(plc.TagLoteTipo(robot)), read(plc.TagLoteQtd(robot)))
 }
 
 // printSerials mostra gSerial_RoboN[1..5] como o dispatcher o entregaria ao Nest
@@ -427,6 +435,7 @@ func runGRPC(rec queue.Record, addr string, timeout time.Duration) bool {
 		BatchId: int32(rec.BatchID),
 		Robot:   rec.Robot,
 		Acao:    rec.Acao,
+		Tipo:    rec.Tipo,
 		Qtd:     rec.Qtd,
 		Items:   toProtoItems(rec.Items),
 	}

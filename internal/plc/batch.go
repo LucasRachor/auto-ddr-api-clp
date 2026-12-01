@@ -11,7 +11,8 @@ import (
 // está em internal/queue/dispatcher.go; o layout do UDT, em docs/mudancas-batch.md.
 //
 //	API -> CLP: gLote_RoboN (ARRAY[1..5] OF TComando), gLote_Id_RoboN (DINT),
-//	            gLote_Acao_RoboN (INT), gLote_Qtd_RoboN (INT), gLote_Req_RoboN (BOOL)
+//	            gLote_Acao_RoboN (INT), gLote_Tipo_RoboN (INT), gLote_Qtd_RoboN (INT),
+//	            gLote_Req_RoboN (BOOL)
 //	CLP -> API: gLote_Start_RoboN (BOOL), gLote_Ack_RoboN (BOOL) e o membro
 //	            .status de cada elemento de gLote_RoboN
 const (
@@ -33,6 +34,14 @@ const (
 	ItemStatusError   = 2
 )
 
+// Tipo da memória do lote, gravado em gLote_Tipo_RoboN. É variável de lote, como a
+// ação: vale para os 5 itens (o lote é homogêneo). O CLP escolhe por ele a
+// geometria da bandeja (UDIMM 2 fileiras × 25, SODIMM 3 × 25) e os programas do robô.
+const (
+	TipoUDIMM  = 1
+	TipoSODIMM = 2
+)
+
 // Robots são os robôs atendidos (sufixo _RoboN das tags). Cada um tem seu próprio
 // slot de lote e é despachado por uma goroutine independente.
 var Robots = []int32{1, 2}
@@ -40,6 +49,7 @@ var Robots = []int32{1, 2}
 func TagLote(robot int32) string      { return fmt.Sprintf("gLote_Robo%d", robot) }
 func TagLoteId(robot int32) string    { return fmt.Sprintf("gLote_Id_Robo%d", robot) }
 func TagLoteAcao(robot int32) string  { return fmt.Sprintf("gLote_Acao_Robo%d", robot) }
+func TagLoteTipo(robot int32) string  { return fmt.Sprintf("gLote_Tipo_Robo%d", robot) }
 func TagLoteQtd(robot int32) string   { return fmt.Sprintf("gLote_Qtd_Robo%d", robot) }
 func TagLoteReq(robot int32) string   { return fmt.Sprintf("gLote_Req_Robo%d", robot) }
 func TagLoteStart(robot int32) string { return fmt.Sprintf("gLote_Start_Robo%d", robot) }

@@ -34,6 +34,11 @@ func Validate(req Record) error {
 	if req.Acao < acaoMin || req.Acao > acaoMax {
 		return fmt.Errorf("acao %d fora do intervalo %d..%d", req.Acao, acaoMin, acaoMax)
 	}
+	// O tipo da memória vai em gLote_Tipo_RoboN e o CLP precisa dele em todo lote
+	// (geometria da bandeja, programas do robô) — inclusive no vazio.
+	if req.Tipo != plc.TipoUDIMM && req.Tipo != plc.TipoSODIMM {
+		return fmt.Errorf("tipo %d inválido: deve ser %d (UDIMM) ou %d (SODIMM)", req.Tipo, plc.TipoUDIMM, plc.TipoSODIMM)
+	}
 	// Coleta de centralização é o único lote que pode vir vazio (Qtd=0): sem itens,
 	// o CLP só centraliza. As demais ações exigem de 1 a 5 itens.
 	qtdMin := int32(1)

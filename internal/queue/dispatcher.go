@@ -100,6 +100,7 @@ func (q *Queue) dispatch(ctx context.Context, rec Record) (ackResult, error) {
 		"tag", plc.TagLote(robot),
 		"batch_id", rec.BatchID,
 		"acao", rec.Acao,
+		"tipo", rec.Tipo,
 		"qtd", rec.Qtd,
 		"items", describeItems(rec))
 
@@ -121,6 +122,11 @@ func (q *Queue) dispatch(ctx context.Context, rec Record) (ackResult, error) {
 	// A ação é variável do lote, não dos itens: é o que permite ao CLP saber o tipo
 	// de um lote vazio (Qtd=0, ex.: coleta só para centralizar passageira).
 	if err := q.writeTag(ctx, plc.TagLoteAcao(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Acao}); err != nil {
+		return ackResult{}, err
+	}
+	// O tipo da memória (1=UDIMM, 2=SODIMM) também é variável do lote: diz ao CLP a
+	// geometria da bandeja e os programas do robô para estes itens.
+	if err := q.writeTag(ctx, plc.TagLoteTipo(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Tipo}); err != nil {
 		return ackResult{}, err
 	}
 	if err := q.writeTag(ctx, plc.TagLoteQtd(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Qtd}); err != nil {

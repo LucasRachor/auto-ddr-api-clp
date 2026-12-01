@@ -93,6 +93,7 @@ func fromBatchRequest(req *pb.EnqueueBatchRequest) queue.Record {
 		BatchID: int64(req.GetBatchId()),
 		Robot:   req.GetRobot(),
 		Acao:    req.GetAcao(),
+		Tipo:    req.GetTipo(),
 		Qtd:     req.GetQtd(),
 		Items:   items,
 	}
