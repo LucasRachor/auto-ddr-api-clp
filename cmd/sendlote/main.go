@@ -16,7 +16,7 @@
 //	# smoke test direto no CLP: coleta vazia (Qtd=0) — o CLP só centraliza a garra
 //	$env:CLP_HOST="192.168.1.14"; go run ./cmd/sendlote -direct -acao 1
 //
-//	# o mesmo para SODIMM (-tipo 2; o padrão é 1 = UDIMM) — vai em gLote_Tipo_Memoria_RoboN
+//	# o mesmo para SODIMM (-tipo 2; o padrão é 1 = UDIMM) — vai em gLote_TipoMemoria_RoboN
 //	go run ./cmd/sendlote -direct -acao 1 -tipo 2
 //
 //	# coleta de 2 memórias da bandeja (estande 1, bandeja 1), direto no CLP
@@ -69,7 +69,7 @@ func main() {
 	addr := flag.String("addr", "localhost:50051", "endereço gRPC do servidor (modo padrão)")
 	robot := flag.Int("robot", 1, "robô alvo (1..2)")
 	acao := flag.Int("acao", 1, "ação do lote (1..5, homogênea)")
-	tipo := flag.Int("tipo", plc.TipoUDIMM, "tipo da memória do lote: 1=UDIMM, 2=SODIMM (gLote_Tipo_Memoria)")
+	tipo := flag.Int("tipo", plc.TipoUDIMM, "tipo da memória do lote: 1=UDIMM, 2=SODIMM (gLote_TipoMemoria)")
 	batchID := flag.Int("id", 0, "gLote_Id; 0 = deriva do relógio (único entre corridas)")
 	startTimeout := flag.Duration("start-timeout", 15*time.Second, "espera pelo gLote_Start")
 	ackTimeout := flag.Duration("ack-timeout", 5*time.Minute, "espera pelo gLote_Ack (robô executando)")
@@ -181,7 +181,7 @@ func runDirect(rec queue.Record, host string, idleTimeout, startTimeout, ackTime
 	if err := clp.WriteTag(ctx, plc.TagLoteAcao(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Acao}); err != nil {
 		return fail(fmt.Errorf("write %s: %w", plc.TagLoteAcao(robot), err))
 	}
-	if err := clp.WriteTag(ctx, plc.TagLoteTipo(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Tipo}); err != nil {
+	if err := clp.WriteTag(ctx, plc.TagLoteTipo(robot), plc.TagValue{Kind: plc.KindDInt, DInt: int64(rec.Tipo)}); err != nil {
 		return fail(fmt.Errorf("write %s: %w", plc.TagLoteTipo(robot), err))
 	}
 	if err := clp.WriteTag(ctx, plc.TagLoteQtd(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Qtd}); err != nil {

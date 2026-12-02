@@ -34,7 +34,7 @@ func Validate(req Record) error {
 	if req.Acao < acaoMin || req.Acao > acaoMax {
 		return fmt.Errorf("acao %d fora do intervalo %d..%d", req.Acao, acaoMin, acaoMax)
 	}
-	// O tipo da memória vai em gLote_Tipo_Memoria_RoboN e o CLP precisa dele em todo lote
+	// O tipo da memória vai em gLote_TipoMemoria_RoboN e o CLP precisa dele em todo lote
 	// (geometria da bandeja, programas do robô) — inclusive no vazio.
 	if req.Tipo != plc.TipoUDIMM && req.Tipo != plc.TipoSODIMM {
 		return fmt.Errorf("tipo %d inválido: deve ser %d (UDIMM) ou %d (SODIMM)", req.Tipo, plc.TipoUDIMM, plc.TipoSODIMM)

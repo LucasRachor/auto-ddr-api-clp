@@ -53,7 +53,7 @@ message EnqueueBatchRequest {
   int32 acao    = 3;            // 1..5 (lote homogêneo)
   int32 qtd     = 4;            // gLote_Qtd (1..5)
   repeated TComandoMsg items = 5;
-  int32 tipo     = 6; // gLote_Tipo_Memoria: 1=UDIMM, 2=SODIMM (lote homogêneo)
+  int32 tipo     = 6; // gLote_TipoMemoria: 1=UDIMM, 2=SODIMM (lote homogêneo)
 }
 message EnqueueBatchResponse { bool accepted = 1; int32 batch_id = 2; string message = 3; }
 message ItemStatusMsg   { int32 position = 1; int32 status = 2; } // 0=pend,1=ok,2=erro
@@ -99,7 +99,7 @@ de lote, equivalente ao de `gCmd` em [handshake-clp-sysmac.md](handshake-clp-sys
 | `gLote_RoboN` | ARRAY[1..5] OF TComando | API→CLP | o lote (API escreve; CLP grava `status[i]`) |
 | `gLote_Id_RoboN` | DINT | API→CLP | id do lote (eco no ack) |
 | `gLote_Acao_RoboN` | INT | API→CLP | ação do lote (1..6, homogênea) |
-| `gLote_Tipo_Memoria_RoboN` | INT | API→CLP | tipo da memória do lote: 1=UDIMM, 2=SODIMM (homogêneo; define geometria da bandeja e programas do robô) |
+| `gLote_TipoMemoria_RoboN` | DINT | API→CLP | tipo da memória do lote: 1=UDIMM, 2=SODIMM (homogêneo; define geometria da bandeja e programas do robô) |
 | `gLote_Qtd_RoboN` | INT | API→CLP | itens válidos (0..5) |
 | `gLote_Req_RoboN` | BOOL | API→CLP | requisição pronta |
 | `gLote_Start_RoboN` | BOOL | CLP→API | CLP travou o lote / começou |
@@ -124,7 +124,7 @@ Rodar **um dispatcher por robô** (2 goroutines). Cada um consome apenas os lote
 que tem um sinal a mais que o `gCmd` (o `Start` intermediário):
 
 ```
-1. WriteBatch(robot) + gLote_Acao_RoboN + gLote_Tipo_Memoria_RoboN + gLote_Qtd_RoboN + gLote_Id_RoboN   // tudo antes do Req
+1. WriteBatch(robot) + gLote_Acao_RoboN + gLote_TipoMemoria_RoboN + gLote_Qtd_RoboN + gLote_Id_RoboN   // tudo antes do Req
 2. gLote_Req_RoboN = TRUE                        -> estado DISPATCHED
 3. espera gLote_Start_RoboN = TRUE               -> estado STARTED   (CLP travou)
 4. espera gLote_Ack_RoboN  = TRUE                                    (CLP terminou)

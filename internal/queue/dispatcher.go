@@ -125,8 +125,9 @@ func (q *Queue) dispatch(ctx context.Context, rec Record) (ackResult, error) {
 		return ackResult{}, err
 	}
 	// O tipo da memória (1=UDIMM, 2=SODIMM) também é variável do lote: diz ao CLP a
-	// geometria da bandeja e os programas do robô para estes itens.
-	if err := q.writeTag(ctx, plc.TagLoteTipo(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Tipo}); err != nil {
+	// geometria da bandeja e os programas do robô para estes itens. A tag é DINT no
+	// Sysmac (readtag: 0xC4); escrever como INT é recusado com GeneralStatus 0x20.
+	if err := q.writeTag(ctx, plc.TagLoteTipo(robot), plc.TagValue{Kind: plc.KindDInt, DInt: int64(rec.Tipo)}); err != nil {
 		return ackResult{}, err
 	}
 	if err := q.writeTag(ctx, plc.TagLoteQtd(robot), plc.TagValue{Kind: plc.KindInt, Int: rec.Qtd}); err != nil {

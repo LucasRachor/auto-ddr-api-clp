@@ -110,7 +110,7 @@ message EnqueueBatchRequest {
   int32 acao     = 3; // 1..5 (lote homogêneo)
   int32 qtd      = 4; // gLote_Qtd (1..5)
   repeated TComandoMsg items = 5;
-  int32 tipo     = 6; // gLote_Tipo_Memoria: 1=UDIMM, 2=SODIMM (lote homogêneo)
+  int32 tipo     = 6; // gLote_TipoMemoria: 1=UDIMM, 2=SODIMM (lote homogêneo)
 }
 
 message EnqueueBatchResponse {

@@ -929,7 +929,7 @@ type EnqueueBatchRequest struct {
 	Acao          int32                  `protobuf:"varint,3,opt,name=acao,proto3" json:"acao,omitempty"`                      // 1..5 (lote homogêneo)
 	Qtd           int32                  `protobuf:"varint,4,opt,name=qtd,proto3" json:"qtd,omitempty"`                        // gLote_Qtd (1..5)
 	Items         []*TComandoMsg         `protobuf:"bytes,5,rep,name=items,proto3" json:"items,omitempty"`
-	Tipo          int32                  `protobuf:"varint,6,opt,name=tipo,proto3" json:"tipo,omitempty"` // gLote_Tipo_Memoria: 1=UDIMM, 2=SODIMM (lote homogêneo)
+	Tipo          int32                  `protobuf:"varint,6,opt,name=tipo,proto3" json:"tipo,omitempty"` // gLote_TipoMemoria: 1=UDIMM, 2=SODIMM (lote homogêneo)
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
